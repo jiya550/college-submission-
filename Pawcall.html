@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PawCall — Pet Adoption UI </title>
+  
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --paw-pink: #ef63b3;
+      --paw-pink-dark: #d9489a;
+      --paw-pink-soft: #fde8f4;
+      --paw-cream: #fffaf5;
+      --paw-mint-soft: #e4f8f0;
+      --paw-mint: #16a36c;
+      --paw-ink: #2b1922;
+      --paw-muted: #7c6b73;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #2c1b25 0%, #120c10 100%);
+      color: var(--paw-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding: 28px 16px 48px;
+    }
+
+    /* CSS-only screen switcher radios */
+    .screen-toggle {
+      display: none;
+    }
+
+    .top-bar-wrap {
+      max-width: 960px;
+      margin: 0 auto 24px;
+      text-align: center;
+    }
+
+    .top-bar-wrap h1 {
+      color: #ffffff;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .top-bar-wrap p {
+      color: #d6c3ce;
+      font-size: 0.9rem;
+      margin-bottom: 16px;
+    }
+
+    .screen-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .screen-pill-label {
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.1);
+      color: #f8e8f1;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .screen-pill-label:hover {
+      background: rgba(239, 99, 179, 0.28);
+      border-color: var(--paw-pink);
+    }
+
+    /* Active pill states via :checked */
+    #scr-splash:checked ~ .top-bar-wrap label[for="scr-splash"],
+    #scr-welcome:checked ~ .top-bar-wrap label[for="scr-welcome"],
+    #scr-login:checked ~ .top-bar-wrap label[for="scr-login"],
+    #scr-home:checked ~ .top-bar-wrap label[for="scr-home"],
+    #scr-explore:checked ~ .top-bar-wrap label[for="scr-explore"],
+    #scr-detail:checked ~ .top-bar-wrap label[for="scr-detail"],
+    #scr-apply:checked ~ .top-bar-wrap label[for="scr-apply"],
+    #scr-sent:checked ~ .top-bar-wrap label[for="scr-sent"],
+    #scr-apps:checked ~ .top-bar-wrap label[for="scr-apps"] {
+      background: var(--paw-pink);
+      border-color: var(--paw-pink);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(239, 99, 179, 0.45);
+    }
+
+    /* Phone Frame */
+    .phone-stage {
+      display: flex;
+      justify-content: center;
+    }
+
+    .phone-bezel {
+      width: 390px;
+      max-width: 100%;
+      background: #141416;
+      border-radius: 48px;
+      padding: 12px;
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.65),
+        inset 0 0 0 2px #34343a;
+      position: relative;
+    }
+
+    .phone-screen {
+      background: var(--paw-cream);
+      border-radius: 38px;
+      overflow: hidden;
+      min-height: 760px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      position: relative;
+      z-index: 5;
+    }
+
+    .dynamic-island {
+      width: 96px;
+      height: 24px;
+      background: #09090b;
+      border-radius: 999px;
+      margin: 0 auto;
+    }
+
+    /* Hide all app views by default, show selected */
+    .app-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      position: relative;
+      padding-bottom: 84px;
+    }
+
+    #scr-splash:checked ~ .phone-stage .view-splash,
+    #scr-welcome:checked ~ .phone-stage .view-welcome,
+    #scr-login:checked ~ .phone-stage .view-login,
+    #scr-home:checked ~ .phone-stage .view-home,
+    #scr-explore:checked ~ .phone-stage .view-explore,
+    #scr-detail:checked ~ .phone-stage .view-detail,
+    #scr-apply:checked ~ .phone-stage .view-apply,
+    #scr-sent:checked ~ .phone-stage .view-sent,
+    #scr-apps:checked ~ .phone-stage .view-apps {
+      display: flex;
+    }
+
+    /* Shared UI elements */
+    .circle-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #f2e4ec;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--paw-ink);
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(43, 25, 34, 0.05);
+    }
+
+    .paw-btn-primary {
+      background: linear-gradient(135deg, #f472bd 0%, var(--paw-pink) 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      box-shadow: 0 10px 24px rgba(239, 99, 179, 0.35);
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      cursor: pointer;
+    }
+
+    .paw-btn-secondary {
+      background: #ffffff;
+      color: var(--paw-ink);
+      border: 1px solid #f0e2ea;
+      border-radius: 999px;
+      padding: 13px 20px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+      cursor: pointer;
+    }
+
+    .paw-card {
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 14px;
+      border: 1px solid #f6ebf1;
+      box-shadow: 0 8px 22px rgba(43, 25, 34, 0.04);
+    }
+
+    .search-pill {
+      background: #ffffff;
+      border: 1.5px solid #f6c6e2;
+      border-radius: 999px;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--paw-muted);
+      font-size: 0.9rem;
+    }
+
+    .filter-sq-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 16px;
+      background: var(--paw-pink);
+      color: #ffffff;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Pet Avatars (pure CSS + SVG / emoji fallback) */
+    .pet-avatar {
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      overflow: hidden;
+    }
+
+    .pet-thumb {
+      width: 100%;
+      height: 118px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      position: relative;
+    }
+
+    /* 1. Splash Screen */
+    .view-splash {
+      background: linear-gradient(180deg, #e562ae 0%, #d84d9c 100%);
+      color: #ffffff;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .splash-ring {
+      width: 270px;
+      height: 270px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin: 12px auto 24px;
+    }
+
+    .logo-tile {
+      width: 84px;
+      height: 84px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.14);
+    }
+
+    .orbit-pet {
+      position: absolute;
+      width: 52px;
+      height: 52px;
+    }
+    .orbit-1 { top: -18px; left: 22px; background: #c8c4ea; }
+    .orbit-2 { top: -10px; right: 16px; background: #f3b579; }
+    .orbit-3 { bottom: 26px; left: -14px; background: #a8d4f0; }
+    .orbit-4 { bottom: 22px; right: -16px; background: #c3dec8; }
+    .orbit-5 { bottom: -22px; left: 50%; transform: translateX(-50%); background: #f8c8d8; }
+
+    /* 2. Welcome & 3. Login */
+    .view-welcome,
+    .view-login {
+      background: #fce7f3;
+      padding: 0 22px 90px;
+    }
+
+    .welcome-hero {
+      background: #f9d5ea;
+      border-radius: 28px;
+      height: 310px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+
+    .center-paw-badge {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .center-paw-square {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: var(--paw-pink);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+    }
+
+    .paw-input-box {
+      background: #ffffff;
+      border: 1.5px solid #f5b8dc;
+      border-radius: 18px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .paw-input-box input {
+      border: none;
+      outline: none;
+      width: 100%;
+      font-size: 0.92rem;
+      color: var(--paw-ink);
+      background: transparent;
+    }
+
+    /* 4. Home & 5. Explore */
+    .view-home,
+    .view-explore,
+    .view-apply,
+    .view-apps {
+      padding: 0 20px 92px;
+    }
+
+    .promo-banner {
+      background: linear-gradient(120deg, #f36db9 0%, #ea55a8 65%, #c5b8e8 100%);
+      border-radius: 24px;
+      padding: 18px;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cat-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 1px solid #f3e4ed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 6px;
+      font-size: 1.25rem;
+    }
+
+    .cat-circle.active {
+      background: var(--paw-pink);
+      color: #ffffff;
+      border-color: var(--paw-pink);
+    }
+
+    .chip-tab {
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: #ffffff;
+      border: 1px solid #f2e4ec;
+      color: var(--paw-muted);
+      cursor: pointer;
+    }
+
+    .chip-tab.active {
+      background: var(--paw-pink);
+      color: #ffffff;
+      border-color: var(--paw-pink);
+    }
+
+    /* 6. Pet Detail */
+    .view-detail {
+      padding-bottom: 92px;
+    }
+
+    .detail-hero {
+      background: #f2b479;
+      height: 310px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 6.5rem;
+      position: relative;
+    }
+
+    .detail-sheet {
+      background: #ffffff;
+      border-radius: 28px 28px 0 0;
+      margin-top: -24px;
+      padding: 22px 20px 24px;
+      flex: 1;
+    }
+
+    .stat-tile {
+      border-radius: 18px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+
+    /* 7. Apply Form */
+    .progress-track {
+      height: 4px;
+      background: #f4e2ec;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-fill {
+      width: 35%;
+      height: 100%;
+      background: var(--paw-pink);
+    }
+
+    .seg-toggle {
+      background: #ffffff;
+      border: 1px solid #f2e4ec;
+      border-radius: 999px;
+      padding: 4px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .seg-option {
+      text-align: center;
+      padding: 9px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .seg-option.active {
+      background: var(--paw-pink);
+      color: #ffffff;
+    }
+
+    /* 8. Application Sent */
+    .view-sent {
+      padding: 0 22px 92px;
+      text-align: center;
+    }
+
+    .sent-top-arch {
+      background: #e6f9f1;
+      margin: -8px -22px 18px;
+      padding: 24px 22px 34px;
+      border-bottom-left-radius: 50% 36px;
+      border-bottom-right-radius: 50% 36px;
+      position: relative;
+    }
+
+    .sent-avatar-wrap {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: #f4b678;
+      border: 4px solid #ffffff;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.4rem;
+      position: relative;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .verified-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--paw-mint);
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--paw-pink-soft);
+      color: var(--paw-pink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* 9. My Applications Timeline */
+    .timeline-item {
+      display: flex;
+      gap: 12px;
+      position: relative;
+      padding-bottom: 18px;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 0;
+    }
+
+    .timeline-item:not(:last-child)::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 24px;
+      bottom: 0;
+      width: 2px;
+      background: #f0e4ec;
+    }
+
+    .timeline-item.done:not(:last-child)::before {
+      background: var(--paw-mint);
+    }
+
+    .tl-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.75rem;
+      z-index: 1;
+    }
+
+    .tl-dot.done {
+      background: var(--paw-mint);
+      color: #ffffff;
+    }
+
+    .tl-dot.current {
+      background: #f9d5ea;
+      border: 3px solid #fde8f4;
+    }
+
+    .tl-dot.current::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--paw-pink);
+    }
+
+    .tl-dot.pending {
+      background: #ffffff;
+      border: 2px solid #e6dbe2;
+    }
+
+    /* Floating Bottom Nav */
+    .bottom-nav-dock {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 14px;
+      background: #ffffff;
+      border-radius: 999px;
+      padding: 6px;
+      box-shadow: 0 12px 28px rgba(43, 25, 34, 0.12);
+      border: 1px solid #f5ebf0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 10;
+    }
+
+    .nav-pill-active {
+      background: var(--paw-pink);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .nav-icon-btn {
+      width: 40px;
+      height: 38px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #8c7b84;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .home-indicator {
+      width: 120px;
+      height: 4px;
+      background: #1c191b;
+      border-radius: 999px;
+      margin: 6px auto 6px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Radio controls for zero-JS screen switching -->
+  <input type="radio" name="paw_screen" id="scr-splash" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-welcome" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-login" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-home" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-explore" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-detail" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-apply" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-sent" class="screen-toggle" />
+  <input type="radio" name="paw_screen" id="scr-apps" class="screen-toggle" checked />
+
+  <div class="top-bar-wrap">
+    <h1>PawCall Adoption UI</h1>
+    
+    <div class="screen-pills">
+      <label for="scr-splash" class="screen-pill-label">1. Splash</label>
+      <label for="scr-welcome" class="screen-pill-label">2. Onboarding</label>
+      <label for="scr-login" class="screen-pill-label">3. Log In</label>
+      <label for="scr-home" class="screen-pill-label">4. Home</label>
+      <label for="scr-explore" class="screen-pill-label">5. Explore</label>
+      <label for="scr-detail" class="screen-pill-label">6. Pet Profile</label>
+      <label for="scr-apply" class="screen-pill-label">7. Application</label>
+      <label for="scr-sent" class="screen-pill-label">8. Sent</label>
+      <label for="scr-apps" class="screen-pill-label">9. My Applications</label>
+    </div>
+  </div>
+
+  <div class="phone-stage">
+    <div class="phone-bezel">
+      <div class="phone-screen">
+        <!-- Status Bar -->
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="dynamic-island"></div>
+          <span>5G • 100%</span>
+        </div>
+
+        <!-- 1. SPLASH SCREEN -->
+        <section class="app-view view-splash">
+          <div class="splash-ring">
+            <div class="pet-avatar orbit-pet orbit-1">🐺</div>
+            <div class="pet-avatar orbit-pet orbit-2">🐶</div>
+            <div class="pet-avatar orbit-pet orbit-3">🐕</div>
+            <div class="pet-avatar orbit-pet orbit-4">🐰</div>
+            <div class="pet-avatar orbit-pet orbit-5">🐾</div>
+            <div class="logo-tile">🐾</div>
+          </div>
+          <h2 class="fw-bold display-6 mb-1">PawCall</h2>
+          <p class="mb-4 opacity-75">Find your furever friend</p>
+          <label for="scr-welcome" class="btn btn-light rounded-pill px-4 fw-bold text-dark">
+            Continue →
+          </label>
+          <div class="home-indicator bg-white opacity-50 mt-4"></div>
+        </section>
+
+        <!-- 2. ONBOARDING -->
+        <section class="app-view view-welcome">
+          <div class="welcome-hero">
+            <div class="pet-avatar position-absolute" style="top: 28px; left: 24px; width: 62px; height: 62px; background: #f3b579;">🐶</div>
+            <div class="pet-avatar position-absolute" style="top: 12px; right: 56px; width: 58px; height: 58px; background: #d8cfc8;">🐱</div>
+            <div class="pet-avatar position-absolute" style="top: 96px; right: 12px; width: 64px; height: 64px; background: #c5d6ec;">🐕</div>
+            <div class="pet-avatar position-absolute" style="bottom: 72px; left: 10px; width: 58px; height: 58px; background: #e8b88a;">🐈</div>
+            <div class="pet-avatar position-absolute" style="bottom: 58px; right: 18px; width: 62px; height: 62px; background: #c8d8c6;">🐇</div>
+            <div class="pet-avatar position-absolute" style="bottom: -18px; left: 50%; transform: translateX(-50%); width: 54px; height: 54px; background: #f7cad8;">🐾</div>
+            <div class="center-paw-badge">
+              <div class="center-paw-square">🐾</div>
+            </div>
+          </div>
+
+          <div class="text-center px-2 mt-2">
+            <h2 class="fw-bold fs-2 lh-sm mb-2">Every pet deserves<br />a loving home</h2>
+            <p class="small mb-4" style="color: var(--paw-muted);">
+              Join 80,000 adopters giving rescue pets a second chance with PawCall.
+            </p>
+            <label for="scr-home" class="paw-btn-primary mb-3">Get started →</label>
+            <label for="scr-login" class="paw-btn-secondary">I already have an account</label>
+          </div>
+          <div class="home-indicator mt-auto"></div>
+        </section>
+
+        <!-- 3. LOG IN -->
+        <section class="app-view view-login">
+          <div class="pt-2 pb-3">
+            <label for="scr-welcome" class="circle-btn">‹</label>
+          </div>
+          <h2 class="fw-bold fs-2 mb-1">Welcome back</h2>
+          <p class="small mb-4" style="color: var(--paw-muted);">
+            Log in to see your saved pets and adoption applications.
+          </p>
+
+          <form onsubmit="return false;">
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" style="color: var(--paw-muted);">Email</label>
+              <div class="paw-input-box">
+                <span style="color: var(--paw-pink);">✉</span>
+                <input type="email" placeholder="you@example.com" />
+              </div>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" style="color: var(--paw-muted);">Password</label>
+              <div class="paw-input-box">
+                <span style="color: var(--paw-pink);">🔒</span>
+                <input type="password" placeholder="••••••••" />
+              </div>
+            </div>
+            <div class="text-end mb-4">
+              <a href="#" class="small fw-semibold text-decoration-none" style="color: var(--paw-ink);">
+                Forgot password?
+              </a>
+            </div>
+            <label for="scr-home" class="paw-btn-primary mb-3">Log in</label>
+          </form>
+
+          <div class="text-center small my-2" style="color: var(--paw-muted);">or continue with</div>
+          <div class="row g-2 mb-4">
+            <div class="col-6">
+              <div class="paw-btn-secondary py-2 small"><span class="text-primary fw-bold">G</span> Google</div>
+            </div>
+            <div class="col-6">
+              <div class="paw-btn-secondary py-2 small"> Apple</div>
+            </div>
+          </div>
+
+          <div class="text-center mt-auto pt-3">
+            <div class="small fw-semibold" style="color: var(--paw-pink);">New to PawCall?</div>
+            <div class="small fw-bold">Create an account</div>
+          </div>
+          <div class="home-indicator"></div>
+        </section>
+
+        <!-- 4. HOME FEED -->
+        <section class="app-view view-home">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="rounded-circle d-flex align-items-center justify-content-center fw-bold text-white"
+                 style="width: 42px; height: 42px; background: var(--paw-pink); font-size: 0.72rem;">
+              HEY
+            </div>
+            <label for="scr-apps" class="circle-btn position-relative">
+              🔔
+              <span class="position-absolute top-0 end-0 rounded-circle"
+                    style="width: 8px; height: 8px; background: var(--paw-pink);"></span>
+            </label>
+          </div>
+
+          <div class="d-flex gap-2 mb-3">
+            <label for="scr-explore" class="search-pill flex-grow-1" style="cursor: pointer;">
+              <span>🔍</span>
+              <span>Search dogs, cats, breeds...</span>
+            </label>
+            <label for="scr-explore" class="filter-sq-btn">⚙</label>
+          </div>
+
+          <div class="promo-banner mb-4 d-flex align-items-center justify-content-between">
+            <div style="max-width: 62%;">
+              <span class="badge rounded-pill bg-white text-dark mb-2 px-3 py-1"
+                    style="font-size: 0.65rem; color: var(--paw-pink) !important; font-weight: 800;">
+                ADOPT DON'T SHOP
+              </span>
+              <h3 class="fw-bold fs-5 lh-sm mb-3">Give a rescue pet a forever home</h3>
+              <label for="scr-explore" class="btn btn-dark btn-sm rounded-pill px-3 fw-semibold" style="cursor: pointer;">
+                Explore →
+              </label>
+            </div>
+            <div class="pet-avatar" style="width: 102px; height: 102px; background: #c5b8e8; font-size: 3rem;">
+              🐺
+            </div>
+          </div>
+
+          <div class="row text-center g-2 mb-4">
+            <div class="col">
+              <div class="cat-circle active">🐶</div>
+              <div class="small fw-bold" style="color: var(--paw-pink);">Dogs</div>
+            </div>
+            <div class="col">
+              <div class="cat-circle">🐱</div>
+              <div class="small" style="color: var(--paw-muted);">Cats</div>
+            </div>
+            <div class="col">
+              <div class="cat-circle">🐰</div>
+              <div class="small" style="color: var(--paw-muted);">Rabbits</div>
+            </div>
+            <div class="col">
+              <div class="cat-circle">🐦</div>
+              <div class="small" style="color: var(--paw-muted);">Birds</div>
+            </div>
+            <div class="col">
+              <div class="cat-circle">•••</div>
+              <div class="small" style="color: var(--paw-muted);">More</div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-between align-items-baseline mb-2">
+            <h4 class="fw-bold fs-6 m-0">Near you</h4>
+            <label for="scr-explore" class="small fw-semibold" style="color: var(--paw-pink); cursor: pointer;">
+              See all
+            </label>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="scr-detail" class="paw-card d-block" style="cursor: pointer;">
+                <div class="pet-thumb mb-2" style="background: #f3b579;">🐶</div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-bold">Milo</span>
+                  <span class="badge rounded-circle p-1" style="background: #fff3e6; color: #e08a3c;">♂</span>
+                </div>
+                <div class="small" style="color: var(--paw-muted); font-size: 0.75rem;">Golden Retriever</div>
+                <div class="small mt-1" style="color: var(--paw-pink); font-size: 0.72rem;">📍 1.2 km away</div>
+              </label>
+            </div>
+            <div class="col-6">
+              <div class="paw-card">
+                <div class="pet-thumb mb-2" style="background: #e9e4de;">🐱</div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-bold">Luna</span>
+                  <span class="badge rounded-circle p-1" style="background: #fde8f4; color: var(--paw-pink);">♀</span>
+                </div>
+                <div class="small" style="color: var(--paw-muted); font-size: 0.75rem;">Tabby · 3 mo</div>
+                <div class="small mt-1" style="color: var(--paw-pink); font-size: 0.72rem;">📍 0.8 km away</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-nav-dock">
+            <div class="nav-pill-active">🏠 Home</div>
+            <label for="scr-explore" class="nav-icon-btn">🔍</label>
+            <label for="scr-apps" class="nav-icon-btn">♡</label>
+            <label for="scr-login" class="nav-icon-btn">👤</label>
+          </div>
+        </section>
+
+        <!-- 5. EXPLORE GRID -->
+        <section class="app-view view-explore">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <div class="fw-bold fs-4 lh-1" style="color: var(--paw-pink);">EXPLORE</div>
+              <div class="small mt-1" style="color: #e28cc0; font-size: 0.78rem;">128 pets near you</div>
+            </div>
+            <div class="circle-btn">🗺</div>
+          </div>
+
+          <div class="d-flex gap-2 mb-3">
+            <div class="search-pill flex-grow-1">
+              <span>🔍</span>
+              <span style="color: #e28cc0;">Golden retriever</span>
+            </div>
+            <div class="filter-sq-btn">⚙</div>
+          </div>
+
+          <div class="d-flex gap-2 overflow-auto pb-2 mb-2">
+            <span class="chip-tab active">All</span>
+            <span class="chip-tab">🐶 Dogs</span>
+            <span class="chip-tab">🐱 Cats</span>
+            <span class="chip-tab">🐰 Rabbits</span>
+          </div>
+
+          <div class="row g-3">
+            <div class="col-6">
+              <label for="scr-detail" class="paw-card d-block" style="cursor: pointer;">
+                <div class="pet-thumb mb-2" style="background: #f3b579;">🐶</div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-bold" style="color: var(--paw-pink);">Milo</span>
+                  <span class="badge rounded-circle p-1" style="background: #fff3e6; color: #e08a3c;">♂</span>
+                </div>
+                <div class="small" style="color: #e28cc0; font-size: 0.74rem;">Golden Retriever</div>
+                <div class="small mt-1" style="color: var(--paw-pink); font-size: 0.72rem;">📍 1.2 km away</div>
+              </label>
+            </div>
+            <div class="col-6">
+              <div class="paw-card">
+                <div class="pet-thumb mb-2" style="background: #f4c4d8;">🐕</div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-bold" style="color: var(--paw-pink);">Bean</span>
+                  <span class="badge rounded-circle p-1" style="background: #fde8f4; color: var(--paw-pink);">♀</span>
+                </div>
+                <div class="small" style="color: #e28cc0; font-size: 0.74rem;">French Bulldog</div>
+                <div class="small mt-1" style="color: var(--paw-pink); font-size: 0.72rem;">📍 1.9 km away</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="paw-card">
+                <div class="pet-thumb mb-2" style="background: #c5b8e8;">🐺</div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-bold" style="color: var(--paw-pink);">Storm</span>
+                  <span class="badge rounded-circle p-1" style="background: #fff3e6; color: #e08a3c;">♂</span>
+                </div>
+                <div class="small" style="color: #e28cc0; font-size: 0.74rem;">Husky · 1 yr</div>
+                <div class="small mt-1" style="color: var(--paw-pink); font-size: 0.72rem;">📍 4.0 km away</div>
+              </div>
+            </div>
+            <div class="col-6">
+              <div class="paw-card">
+                <div class="pet-thumb mb-2" style="background: #dfd0bd;">🐈</div>
+                <div class="d-flex justify-content-between align-items-center">
+                  <span class="fw-bold" style="color: var(--paw-pink);">Mango</span>
+                  <span class="badge rounded-circle p-1" style="background: #fff3e6; color: #e08a3c;">♂</span>
+                </div>
+                <div class="small" style="color: #e28cc0; font-size: 0.74rem;">Maine Coon</div>
+                <div class="small mt-1" style="color: var(--paw-pink); font-size: 0.72rem;">📍 2.2 km away</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottom-nav-dock">
+            <label for="scr-home" class="nav-icon-btn">🏠</label>
+            <div class="nav-pill-active">🔍 Discover</div>
+            <label for="scr-apps" class="nav-icon-btn">♡</label>
+            <label for="scr-login" class="nav-icon-btn">👤</label>
+          </div>
+        </section>
+
+        <!-- 6. PET DETAIL -->
+        <section class="app-view view-detail">
+          <div class="detail-hero">
+            <label for="scr-explore" class="circle-btn position-absolute" style="top: 10px; left: 16px;">‹</label>
+            <div class="position-absolute d-flex gap-2" style="top: 10px; right: 16px;">
+              <span class="circle-btn">⇪</span>
+              <span class="circle-btn" style="color: var(--paw-pink);">♥</span>
+            </div>
+            <span>🐶</span>
+          </div>
+
+          <div class="detail-sheet">
+            <div class="d-flex justify-content-between align-items-start mb-1">
+              <h2 class="fw-bold fs-2 m-0">Milo</h2>
+              <span class="badge rounded-pill px-3 py-2"
+                    style="background: var(--paw-pink-soft); color: var(--paw-pink); font-size: 0.75rem;">
+                Adoption fee applies
+              </span>
+            </div>
+            <div class="small mb-3" style="color: var(--paw-muted);">
+              <span style="color: #e08a3c;">📍</span> Golden Retriever · 1.2 km
+            </div>
+
+            <div class="row g-2 mb-4">
+              <div class="col-3">
+                <div class="stat-tile" style="background: #fff3e6;">
+                  <div class="fw-bold small" style="color: #e08a3c;">4 mo</div>
+                  <div style="font-size: 0.7rem; color: var(--paw-muted);">Age</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background: #e7f4fe;">
+                  <div class="fw-bold small" style="color: #2b8be6;">Male</div>
+                  <div style="font-size: 0.7rem; color: var(--paw-muted);">Sex</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background: #e4f8f0;">
+                  <div class="fw-bold small" style="color: var(--paw-mint);">9 kg</div>
+                  <div style="font-size: 0.7rem; color: var(--paw-muted);">Weight</div>
+                </div>
+              </div>
+              <div class="col-3">
+                <div class="stat-tile" style="background: #f1ecfe;">
+                  <div class="fw-bold small" style="color: #7c5dfa;">Medium</div>
+                  <div style="font-size: 0.7rem; color: var(--paw-muted);">Size</div>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="fw-bold fs-6 mb-1">About Milo</h3>
+            <p class="small mb-3" style="color: var(--paw-muted); line-height: 1.45;">
+              Milo is a gentle, playful pup who loves belly rubs, squeaky toys and long naps in the sun.
+              He's great with kids and other dogs.
+            </p>
+
+            <div class="paw-card d-flex align-items-center justify-content-between mb-3">
+              <div class="d-flex align-items-center gap-2">
+                <div class="pet-avatar" style="width: 42px; height: 42px; background: #f3b579; font-size: 1.1rem;">🐕</div>
+                <div>
+                  <div class="fw-bold small">Happy Tails Rescue</div>
+                  <div style="font-size: 0.72rem; color: var(--paw-muted);">Verified shelter · 4.9 rating</div>
+                </div>
+              </div>
+              <div class="d-flex gap-2">
+                <span class="circle-btn" style="width: 34px; height: 34px; color: var(--paw-pink);">💬</span>
+                <span class="circle-btn" style="width: 34px; height: 34px; color: var(--paw-pink);">📞</span>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+              <div class="circle-btn" style="width: 48px; height: 48px; background: #fff3e6; color: var(--paw-pink);">💬</div>
+              <label for="scr-apply" class="paw-btn-primary flex-grow-1">Adopt Milo 🐾</label>
+            </div>
+          </div>
+          <div class="home-indicator"></div>
+        </section>
+
+        <!-- 7. ADOPTION APPLICATION -->
+        <section class="app-view view-apply">
+          <div class="d-flex align-items-center justify-content-between py-2">
+            <label for="scr-detail" class="circle-btn">‹</label>
+            <span class="fw-bold">Adoption application</span>
+            <span style="width: 40px;"></span>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill"></div>
+          </div>
+          <div class="small fw-semibold mb-3" style="color: var(--paw-pink); font-size: 0.78rem;">1. About you</div>
+
+          <div class="paw-card d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="pet-thumb" style="width: 52px; height: 52px; border-radius: 14px; background: #f3b579; font-size: 1.6rem;">
+                🐶
+              </div>
+              <div>
+                <div class="fw-bold">Adopting Milo</div>
+                <div class="small" style="color: var(--paw-muted); font-size: 0.76rem;">Golden Retriever · 4 months</div>
+              </div>
+            </div>
+            <span class="badge rounded-pill px-3 py-2"
+                  style="background: var(--paw-pink-soft); color: var(--paw-pink);">Shelter</span>
+          </div>
+
+          <form onsubmit="return false;">
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" style="color: var(--paw-muted);">Full name</label>
+              <div class="paw-input-box" style="border-color: #f3e4ed;">
+                <span style="color: var(--paw-pink);">👤</span>
+                <input type="text" placeholder="Enter your full name" />
+              </div>
+            </div>
+
+            <div class="mb-2">
+              <label class="form-label small fw-semibold" style="color: var(--paw-muted);">Phone number</label>
+              <div class="paw-input-box">
+                <span style="color: var(--paw-pink);">📞</span>
+                <input type="tel" placeholder="+91 98765 43210" />
+              </div>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label small fw-semibold" style="color: var(--paw-muted);">Home address</label>
+              <div class="paw-input-box" style="border-color: #f3e4ed;">
+                <span style="color: var(--paw-pink);">📍</span>
+                <input type="text" placeholder="Street, area, city" />
+              </div>
+            </div>
+
+            <div class="mb-4">
+              <label class="form-label small fw-semibold" style="color: var(--paw-muted);">
+                Do you rent or own your home?
+              </label>
+              <div class="seg-toggle">
+                <div class="seg-option active">Rent</div>
+                <div class="seg-option">Own</div>
+              </div>
+            </div>
+
+            <label for="scr-sent" class="paw-btn-primary">DONE →</label>
+          </form>
+          <div class="home-indicator mt-auto"></div>
+        </section>
+
+        <!-- 8. APPLICATION SENT -->
+        <section class="app-view view-sent">
+          <div class="sent-top-arch">
+            <span class="position-absolute" style="top: 22px; left: 52px; color: #38bdf8; font-weight: bold;">/</span>
+            <span class="position-absolute" style="top: 46px; right: 64px; color: var(--paw-mint); font-weight: bold;">\</span>
+            <span class="position-absolute" style="top: 64px; left: 32px; color: #f59e0b; font-weight: bold;">-</span>
+            <div class="sent-avatar-wrap">
+              <span>🐶</span>
+              <div class="verified-badge">✓</div>
+            </div>
+          </div>
+
+          <h2 class="fw-bold fs-2 mb-1" style="color: var(--paw-pink);">Application sent!</h2>
+          <p class="small mb-4" style="color: var(--paw-muted);">
+            Happy Tails Rescue usually replies within 48 hours.<br />
+            We'll notify you, Mansi.
+          </p>
+
+          <div class="paw-card text-start mb-4">
+            <div class="fw-bold small mb-3" style="color: var(--paw-pink);">What happens next</div>
+            <div class="d-flex gap-3 mb-3">
+              <span class="step-num">1</span>
+              <div>
+                <div class="fw-bold small" style="color: var(--paw-pink);">Shelter review</div>
+                <div style="font-size: 0.75rem; color: var(--paw-muted);">They'll read your application</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3 mb-3">
+              <span class="step-num" style="opacity: 0.7;">2</span>
+              <div>
+                <div class="fw-bold small" style="color: #e28cc0;">Home check call</div>
+                <div style="font-size: 0.75rem; color: var(--paw-muted);">A quick 15-min video chat</div>
+              </div>
+            </div>
+            <div class="d-flex gap-3">
+              <span class="step-num" style="opacity: 0.5;">3</span>
+              <div>
+                <div class="fw-bold small" style="color: #eaa8cf;">Meet Milo</div>
+                <div style="font-size: 0.75rem; color: var(--paw-muted);">Book a meet &amp; greet visit</div>
+              </div>
+            </div>
+          </div>
+
+          <label for="scr-apps" class="paw-btn-primary mt-auto">Track application →</label>
+          <div class="home-indicator"></div>
+        </section>
+
+        <!-- 9. MY APPLICATIONS TIMELINE -->
+        <section class="app-view view-apps">
+          <div class="d-flex align-items-center justify-content-between py-2 mb-2">
+            <label for="scr-home" class="circle-btn">‹</label>
+            <span class="fw-bold">My applications</span>
+            <span class="circle-btn">•••</span>
+          </div>
+
+          <div class="paw-card d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="pet-thumb" style="width: 52px; height: 52px; border-radius: 14px; background: #f3b579; font-size: 1.6rem;">
+                🐶
+              </div>
+              <div>
+                <div class="fw-bold">Milo</div>
+                <div class="small" style="color: var(--paw-muted); font-size: 0.76rem;">Applied 17 Nov</div>
+              </div>
+            </div>
+            <span class="badge rounded-pill px-3 py-2"
+                  style="background: var(--paw-pink-soft); color: var(--paw-pink);">Under review</span>
+          </div>
+
+          <div class="paw-card mb-4">
+            <div class="timeline-item done">
+              <div class="tl-dot done">✓</div>
+              <div>
+                <div class="fw-bold small">Application submitted</div>
+                <div style="font-size: 0.74rem; color: var(--paw-muted);">17 Nov, 09:42</div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="tl-dot current"></div>
+              <div>
+                <div class="fw-bold small" style="color: var(--paw-pink);">Shelter review</div>
+                <div style="font-size: 0.74rem; color: var(--paw-muted);">In progress · usually 48 h</div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="tl-dot pending"></div>
+              <div>
+                <div class="fw-bold small">Home check call</div>
+                <div style="font-size: 0.74rem; color: var(--paw-muted);">Waiting</div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="tl-dot pending"></div>
+              <div>
+                <div class="fw-bold small">Meet &amp; greet</div>
+                <div style="font-size: 0.74rem; color: var(--paw-muted);">Waiting</div>
+              </div>
+            </div>
+
+            <div class="timeline-item">
+              <div class="tl-dot pending"></div>
+              <div>
+                <div class="fw-bold small">Adoption day</div>
+                <div style="font-size: 0.74rem; color: var(--paw-muted);">Bring Milo home!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fw-bold small mb-2">Other applications</div>
+          <div class="paw-card d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-3">
+              <div class="pet-thumb" style="width: 52px; height: 52px; border-radius: 14px; background: #e9e4de; font-size: 1.6rem;">
+                🐱
+              </div>
+              <div>
+                <div class="fw-bold">Luna</div>
+                <div class="small" style="color: var(--paw-muted); font-size: 0.76rem;">Applied 2 Nov</div>
+              </div>
+            </div>
+            <span class="badge rounded-pill px-3 py-2"
+                  style="background: var(--paw-mint-soft); color: var(--paw-mint);">✓ Approved</span>
+          </div>
+
+          <div class="home-indicator mt-auto"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
